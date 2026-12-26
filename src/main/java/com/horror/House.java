@@ -30,32 +30,27 @@ final class House {
 		s.door(5, 0, 14, "iron_door", true);
 		lights(s, true);
 		// 1) drawing room: sofa, rug, TV wall, plants
-		for (int z = 8; z <= 11; z++) s.set(-7, 0, z, "pink_wool");
-		s.fill(-6, 0, 8, -6, 0, 11, "cherry_slab");
-		s.fill(-7, 1, 8, -7, 1, 11, "cherry_trapdoor[half=bottom,open=true,facing=east]");
+		s.fill(-7, 0, 8, -6, 0, 11, "barrier");
+		prop(s, "sofa", -6.5, 0, 9.5, 270, 1.333);
+		prop(s, "tv", 7.44, 1.05, 9.5, 90, 1.47);
 		s.fill(-3, 0, 8, 2, 0, 12, "pink_carpet");
 		s.fill(8, 1, 8, 8, 2, 11, "black_concrete");
 		s.fill(7, 0, 8, 7, 0, 11, "dark_oak_slab");
 		s.set(-7, 0, 6, "potted_cherry_sapling"); s.set(7, 0, 6, "bookshelf"); s.set(7, 1, 6, "flower_pot");
-		// 2) kitchen: fridge, freezer, oven, smoker, sink, dishwasher, counters
-		s.fill(-7, 0, 20, -7, 1, 20, "iron_block");
-		s.set(-7, 1, 19, "stone_button[face=wall,facing=south]");
-		s.set(-6, 0, 20, "furnace[facing=north]"); s.set(-5, 0, 20, "smoker[facing=north]");
-		s.set(-4, 0, 20, "water_cauldron[level=3]"); s.set(-4, 1, 20, "tripwire_hook[facing=north]");
-		s.set(-3, 0, 20, "dispenser[facing=north]"); s.set(-7, 0, 17, "crafting_table");
-		s.set(-7, 0, 16, "barrel"); s.set(-3, 0, 17, "quartz_slab"); s.set(-6, 3, 20, "iron_trapdoor[half=bottom]");
-		// 3) toilet room: bathtub, toilet, shower
-		s.fill(-1, 0, 19, 0, 0, 20, "water_cauldron[level=2]");
-		s.set(2, 0, 20, "cauldron"); s.set(2, 1, 20, "quartz_slab");
-		s.fill(2, 0, 15, 2, 0, 15, "heavy_weighted_pressure_plate");
-		s.set(2, 2, 15, "lightning_rod[facing=west]"); s.set(2, 1, 16, "white_stained_glass_pane");
-		// 4) bedroom: bed, wardrobe, gaming desk with PC and drawer
-		s.set(7, 0, 17, "pink_bed[part=foot,facing=south]"); s.set(7, 0, 18, "pink_bed[part=head,facing=south]");
-		s.fill(4, 0, 17, 4, 2, 17, "stripped_spruce_wood"); s.set(7, 0, 19, "bookshelf"); s.set(7, 0, 16, "lantern");
-		s.set(4, 0, 20, "barrel[facing=north]"); s.set(5, 0, 20, "spruce_stairs[half=top,facing=south]");
-		s.set(6, 0, 20, "crying_obsidian");
-		s.set(4, 1, 20, "black_stained_glass_pane[east=true]"); s.set(5, 1, 20, "black_stained_glass_pane[west=true]");
-		s.set(6, 1, 20, "sea_lantern"); s.set(5, 0, 19, "birch_stairs[facing=north]");
+		// 2) kitchen
+		for (int x : new int[]{-7, -6, -4, -3}) s.set(x, 0, 20, "barrier");
+		prop(s, "fridge", -7, 0, 20, 180, 1); prop(s, "stove", -6, 0, 20, 180, 1);
+		prop(s, "sink", -4, 0, 20, 180, 1); prop(s, "dishwasher", -3, 0, 20, 180, 1);
+		s.set(-7, 0, 17, "crafting_table"); s.set(-7, 0, 16, "barrel"); s.set(-3, 0, 17, "quartz_slab"); s.set(-5, 0, 20, "smoker[facing=north]");
+		// 3) toilet room
+		s.fill(-1, 0, 20, 0, 0, 20, "barrier"); s.set(2, 0, 20, "barrier");
+		prop(s, "bathtub", -0.5, 0, 20, 180, 1); prop(s, "toilet", 2, 0, 20, 180, 1);
+		s.set(2, 0, 15, "heavy_weighted_pressure_plate"); s.set(2, 2, 15, "lightning_rod[facing=west]"); s.set(2, 1, 16, "white_stained_glass_pane");
+		// 4) bedroom
+		s.fill(7, 0, 17, 7, 0, 18, "barrier"); s.fill(4, 0, 17, 4, 1, 17, "barrier"); s.fill(4, 0, 20, 6, 0, 20, "barrier");
+		prop(s, "bed", 7, 0, 17.5, 180, 1); prop(s, "wardrobe", 4, 0, 17, 270, 1);
+		prop(s, "pc", 5, 0, 20, 180, 1); prop(s, "chair", 5, 0, 19, 0, 1);
+		s.set(7, 0, 19, "bookshelf"); s.set(7, 0, 16, "lantern");
 		s.set(6, 1, 14, "iron_bars[east=true,west=true]");
 		// sugar stall, a very short walk away
 		s.fill(-12, -1, 0, -10, -1, 2, "cherry_planks");
@@ -69,6 +64,11 @@ final class House {
 				+ "transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],scale:[2.5f,2.5f,2.5f]}");
 		s.summon("mannequin", 0, 0, 9, 180,
 				"CustomName:\"Mira\",hide_description:1b,immovable:1b,Invulnerable:1b,profile:{texture:\"horror:entity/girl\",model:\"slim\"}");
+	}
+
+	/** A custom 3D model standing on height y. */
+	static void prop(Story s, String model, double x, double y, double z, int yaw, double width) {
+		s.item(model, model, x, y + 0.5, z, yaw, width, 1, 1);
 	}
 
 	static void lights(Story s, boolean on) {

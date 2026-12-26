@@ -50,6 +50,10 @@ final class Story {
 	void summon(String type, double x, double y, double z, int yaw, String nbt) {
 		cmd("summon " + type + " " + at(x, y, z) + " {Rotation:[" + yaw + "f,0f]," + nbt + "}");
 	}
+	void item(String name, String model, double x, double y, double z, int yaw, double sx, double sy, double sz) {
+		summon("item_display", x, y, z, yaw, "CustomName:\"" + name + "\",teleport_duration:15,item:{id:\"minecraft:paper\",count:1,components:{\"minecraft:item_model\":\"horror:" + model
+				+ "\"}},transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],scale:[" + sx + "f," + sy + "f," + sz + "f]}");
+	}
 	void after(int ticks, Runnable r) { tasks.add(new Task(now + ticks, r)); }
 	private void fx(String kind, String a, String b) { ServerPlayNetworking.send(player, new Fx(kind, a, b)); }
 	private void sound(String name) { cmd("execute at @a run playsound horror:" + name + " master @a ~ ~ ~ 1"); }
@@ -59,8 +63,8 @@ final class Story {
 	private int say(int t, String who, String text) {
 		after(t, () -> {
 			fx("say", who, text);
-			if (who.equals("Mira")) { sound("voice_girl"); swing(); }
-			if (who.equals("Devil")) sound("voice_devil");
+			sound("line_" + text.replace(me(), "").toLowerCase(Locale.ROOT).replaceAll("[^a-z]+", "_"));
+			if (who.equals("Mira")) swing();
 		});
 		return t + 40 + text.length();
 	}
@@ -186,18 +190,14 @@ final class Story {
 			cmd("item replace entity @e[name=Mira,limit=1] weapon.mainhand with minecraft:air");
 			set(-4, 0, 10, "cherry_slab[type=top]");
 			// burger: 4 layers, pizza: 4 slices. Each right-click removes one piece.
-			String[] burger = {"orange_terracotta", "brown_concrete", "yellow_concrete", "orange_terracotta"};
-			for (int i = 0; i < 4; i++) piece("b" + i, burger[i], -4.25, 1.0 + i * 0.09, 9.65, 0.35f, 0.09f);
-			for (int i = 0; i < 4; i++) piece("p" + i, "honeycomb_block", -4.3 + (i % 2) * 0.24, 1.0, 10.1 + (i / 2) * 0.24, 0.22f, 0.05f);
+			String[] burger = {"bun_bottom", "patty", "cheese", "bun_top"};
+			for (int k = 0; k < 4; k++) item("b" + k, burger[k], -4.2, 1.3, 9.7, 0, 0.6, 0.6, 0.6);
+			for (int k = 0; k < 4; k++) item("p" + k, "slice" + k, -3.85, 1.35, 10.3, 0, 0.7, 0.7, 0.7);
 			summon("interaction", -4, 1, 10, 0, "CustomName:\"Food\",width:1.1f,height:0.6f");
 			bites = 0; stage = Stage.EAT;
 			say(0, "Mira", "Cheeseburger and pizza! Eat while it's hot.");
 			objective("Right-click the food to eat it, bite by bite");
 		}, to(-5, 15), to(-5, 13), to(-3, 11));
-	}
-
-	private void piece(String name, String block, double x, double y, double z, float w, float h) {
-		summon("block_display", x, y, z, 0, "CustomName:\"" + name + "\",block_state:{Name:\"minecraft:" + block + "\"},transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],scale:[" + w + "f," + h + "f," + w + "f]}");
 	}
 
 	private void bite() {
@@ -226,7 +226,7 @@ final class Story {
 	}
 
 	private void fallAsleep() {
-		cmd("tp @a " + at(-6, 0.6, 9.5) + " -90 -30");
+		cmd("tp @a " + at(-6, 1.0, 9.5) + " -90 -30");
 		fx("cine", "sleep", ""); objective("");
 		after(160, () -> {
 			cmd("weather thunder"); sound("thunder"); sound("death"); fx("cine", "flash", "");
@@ -307,7 +307,7 @@ final class Story {
 	private void hide() {
 		if (hidden) return;
 		hidden = true; hx = -6; hz = 9.5;
-		cmd("tp @a " + at(hx, 0.5, hz) + " -90 25");
+		cmd("tp @a " + at(hx, 1.0, hz) + " -90 25");
 		cmd("effect give @a minecraft:invisibility infinite 0 true");
 		fx("cine", "hide", ""); objective("Hold SHIFT. Don't move!");
 	}
@@ -332,8 +332,8 @@ final class Story {
 	private void takeKey() {
 		if (hasKey) return;
 		hasKey = true; sound("drawer");
-		summon("block_display", 3.65, 0.35, 19.6, 0, "CustomName:\"drawer\",teleport_duration:15,block_state:{Name:\"minecraft:spruce_trapdoor\"},transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],scale:[0.7f,1f,0.6f]}");
-		after(5, () -> cmd("tp @e[name=drawer] " + at(3.65, 0.35, 19.0)));
+		item("drawer", "drawer", 4, 0.5, 20, 180, 1, 1, 1);
+		after(5, () -> cmd("tp @e[name=drawer] " + at(4, 0.5, 19.4) + " 180 0"));
 		after(30, () -> {
 			cmd("item replace entity @a weapon.mainhand with minecraft:tripwire_hook[item_name=\"Gate Key\"]");
 			stage = Stage.ESCAPE;
