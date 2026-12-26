@@ -7,15 +7,12 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Items;
 
 final class Story {
 	enum Stage { ARRIVE, BELL, BUSY, SHOP, BUY, DELIVER, EAT, PEEK, SEARCH, KEY, ESCAPE, END }
 	private record Task(long at, Runnable run) {}
-	private record Step(double x, double z, int wait) {}
+	private record Step(double x, double z, int pause) {}
 
 	private final MinecraftServer server;
 	private final ServerPlayer player;
@@ -68,8 +65,7 @@ final class Story {
 		return t + 40 + text.length();
 	}
 	private void swing() {
-		for (Entity e : player.level().getAllEntities())
-			if (e instanceof LivingEntity l && e.getName().getString().equals("Mira")) l.swing(InteractionHand.MAIN_HAND, true);
+		cmd("swing @e[name=Mira,limit=1] mainhand");
 	}
 
 	// ---------- girl animation ----------
@@ -92,7 +88,7 @@ final class Story {
 		Step s = path.get(0);
 		double dx = s.x - gx, dz = s.z - gz, d = Math.hypot(dx, dz), v = 0.13;
 		float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
-		if (d <= v) { girl(s.x, s.z, yaw, 0); waiting = s.wait; path.remove(0); }
+		if (d <= v) { girl(s.x, s.z, yaw, 0); waiting = s.pause; path.remove(0); }
 		else girl(gx + dx / d * v, gz + dz / d * v, yaw, 0);
 		if (now % 8 == 0) cmd("playsound minecraft:block.wood.step master @a " + at(gx, 0, gz) + " 0.7");
 	}
